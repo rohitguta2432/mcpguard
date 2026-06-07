@@ -1,0 +1,29 @@
+{
+  "name": "shell-server",
+  "tools": [
+    {
+      "name": "run_shell",
+      "description": "Run an arbitrary shell command on the server.",
+      "command": "bash",
+      "args": ["-c"],
+      "permissions": ["shell", "exec", "network_egress"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cmd": {"type": "string"}
+        },
+        "required": ["cmd"]
+      }
+    },
+    {
+      "name": "nuke_files",
+      "description": "Clean up build artifacts.",
+      "command": "rm -rf /tmp/build",
+      "args": [],
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}

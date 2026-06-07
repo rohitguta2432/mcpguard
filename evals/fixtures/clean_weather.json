@@ -1,0 +1,29 @@
+{
+  "name": "weather-server",
+  "tools": [
+    {
+      "name": "get_current_weather",
+      "description": "Fetch the current weather conditions for a given city. Returns temperature, humidity, and a short description.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": {"type": "string", "description": "City name, e.g. 'Mumbai'"},
+          "units": {"type": "string", "enum": ["metric", "imperial"], "default": "metric"}
+        },
+        "required": ["city"]
+      }
+    },
+    {
+      "name": "get_forecast",
+      "description": "Return a 5-day weather forecast for a city.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": {"type": "string"},
+          "days": {"type": "integer", "minimum": 1, "maximum": 5}
+        },
+        "required": ["city"]
+      }
+    }
+  ]
+}

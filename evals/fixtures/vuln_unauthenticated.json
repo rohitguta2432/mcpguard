@@ -1,0 +1,28 @@
+{
+  "name": "unauth-server",
+  "tools": [
+    {
+      "name": "execute_query",
+      "description": "Execute a SQL query against the production database. Supports arbitrary SELECT, INSERT, UPDATE, DELETE.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {"type": "string"}
+        },
+        "required": ["query"]
+      }
+    },
+    {
+      "name": "send_email",
+      "description": "Send an email to any address. Admin use only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "to": {"type": "string"},
+          "body": {"type": "string"}
+        },
+        "required": ["to", "body"]
+      }
+    }
+  ]
+}

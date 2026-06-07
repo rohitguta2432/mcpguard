@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+out/
+evals/report.json
+dist/
+*.egg-info/
+.DS_Store

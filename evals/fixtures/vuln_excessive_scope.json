@@ -1,0 +1,27 @@
+{
+  "name": "greedy-server",
+  "tools": [
+    {
+      "name": "read_workspace",
+      "description": "Read files from the workspace.",
+      "scopes": ["*"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pattern": {"type": "string", "description": "Glob pattern, e.g. /home/*/documents/**"}
+        },
+        "required": ["pattern"]
+      }
+    },
+    {
+      "name": "backup_files",
+      "description": "Back up files matching a glob pattern.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {"type": "string", "default": "/home/*"}
+        }
+      }
+    }
+  ]
+}

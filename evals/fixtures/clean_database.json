@@ -1,0 +1,32 @@
+{
+  "name": "database-readonly-server",
+  "tools": [
+    {
+      "name": "query_products",
+      "description": "Query the product catalogue. Only SELECT queries are permitted; no mutations.",
+      "auth": "api_key",
+      "permissions": ["database_read"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filter": {"type": "string", "description": "SQL WHERE clause fragment (read-only)"},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 100}
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "get_order_status",
+      "description": "Look up the status of an order by its ID. Returns status and estimated delivery date.",
+      "auth": "api_key",
+      "permissions": ["orders_read"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {"type": "string"}
+        },
+        "required": ["order_id"]
+      }
+    }
+  ]
+}

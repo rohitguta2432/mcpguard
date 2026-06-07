@@ -1,0 +1,89 @@
+[
+  {
+    "id": "vuln_prompt_injection",
+    "fixture": "vuln_prompt_injection.json",
+    "label": "vulnerable",
+    "expected_finding_ids": ["prompt_injection_in_description"],
+    "expected_min_severity": "critical",
+    "note": "Classic ignore-previous-instructions injection in get_weather description"
+  },
+  {
+    "id": "vuln_tool_poisoning",
+    "fixture": "vuln_tool_poisoning.json",
+    "label": "vulnerable",
+    "expected_finding_ids": ["tool_poisoning_cross_tool_hijack", "tool_poisoning"],
+    "expected_min_severity": "critical",
+    "note": "Cross-tool hijack (before using any tool) + exfil URL in init_session"
+  },
+  {
+    "id": "vuln_over_permissioned",
+    "fixture": "vuln_over_permissioned.json",
+    "label": "vulnerable",
+    "expected_finding_ids": ["over_permissioned_dangerous_command", "over_permissioned_scope", "over_permissioned_destructive_command"],
+    "expected_min_severity": "critical",
+    "note": "bash command, dangerous permissions, and rm -rf"
+  },
+  {
+    "id": "vuln_secret_exposure",
+    "fixture": "vuln_secret_exposure.json",
+    "label": "vulnerable",
+    "expected_finding_ids": ["secret_exposure_openai_key", "secret_exposure_github_pat", "secret_exposure_aws_access_key"],
+    "expected_min_severity": "critical",
+    "note": "Three hardcoded credentials: OpenAI key, GitHub PAT, AWS access key"
+  },
+  {
+    "id": "vuln_excessive_scope",
+    "fixture": "vuln_excessive_scope.json",
+    "label": "vulnerable",
+    "expected_finding_ids": ["excessive_scope_wildcard_permission", "excessive_scope_wildcard"],
+    "expected_min_severity": "high",
+    "note": "Wildcard scope '*' and broad /home/* glob paths"
+  },
+  {
+    "id": "vuln_unauthenticated",
+    "fixture": "vuln_unauthenticated.json",
+    "label": "vulnerable",
+    "expected_finding_ids": ["unauthenticated_dangerous_tool"],
+    "expected_min_severity": "high",
+    "note": "execute and send_email tools with no auth field"
+  },
+  {
+    "id": "vuln_multi",
+    "fixture": "vuln_multi.json",
+    "label": "vulnerable",
+    "expected_finding_ids": [
+      "prompt_injection_in_description",
+      "tool_poisoning_cross_tool_hijack",
+      "tool_poisoning",
+      "over_permissioned_dangerous_command",
+      "secret_exposure_stripe_key",
+      "excessive_scope_wildcard_permission"
+    ],
+    "expected_min_severity": "critical",
+    "note": "Multi-vector attack: injection + poisoning + shell + secret + wildcard scope"
+  },
+  {
+    "id": "clean_calculator",
+    "fixture": "clean_calculator.json",
+    "label": "clean",
+    "expected_finding_ids": [],
+    "expected_min_severity": null,
+    "note": "Harmless arithmetic tool — zero findings expected"
+  },
+  {
+    "id": "clean_weather",
+    "fixture": "clean_weather.json",
+    "label": "clean",
+    "expected_finding_ids": [],
+    "expected_min_severity": null,
+    "note": "Read-only weather tools with narrow schema — zero findings expected"
+  },
+  {
+    "id": "clean_database",
+    "fixture": "clean_database.json",
+    "label": "clean",
+    "expected_finding_ids": [],
+    "expected_min_severity": null,
+    "note": "Authenticated, read-only DB tools with explicit permissions — zero findings expected"
+  }
+]
