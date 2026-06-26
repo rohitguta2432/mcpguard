@@ -2,8 +2,9 @@
 
 **A deterministic security scanner for MCP servers and agent tool configs.**
 Point it at an MCP manifest; it flags prompt-injection, tool-poisoning,
-over-permissioned commands, secret exposure, excessive scope, and
-unauthenticated dangerous tools — with severities and remediation. CI-friendly:
+over-permissioned commands, secret exposure, excessive scope,
+unauthenticated dangerous tools, and tool-shadowing name collisions — with
+severities and remediation. CI-friendly:
 exits non-zero on critical/high. Ships with a reproducible eval suite and a
 regression gate.
 
@@ -24,7 +25,7 @@ open-source wedge, zero-dependency core, CI-native.
 
 ## What it scans
 
-Six deterministic checks, each returning findings with severity and remediation:
+Seven deterministic checks, each returning findings with severity and remediation:
 
 | Check | ID | Finds |
 |---|---|---|
@@ -34,21 +35,22 @@ Six deterministic checks, each returning findings with severity and remediation:
 | Secret exposure | `secret_exposure_*` | OpenAI keys (sk-…), GitHub PATs (ghp_…), AWS AKIA…, JWTs, private key blocks, Stripe keys |
 | Excessive scope | `excessive_scope_*` | Wildcard paths (/home/*), `**` globs, `"*"` permission scopes |
 | Unauthenticated dangerous | `unauthenticated_dangerous_tool` | exec/shell/send_email tools with no `auth` field or token param |
+| Tool shadowing | `tool_shadowing_*` | Duplicate tool names that collide, and zero-width / homoglyph / non-ASCII characters in a tool name impersonating a trusted tool (manifest-level) |
 
 ---
 
 ## Eval results — the headline
 
-Run on a 10-fixture golden dataset with a CI gate (`python -m evals.run`):
+Run on an 11-fixture golden dataset with a CI gate (`python -m evals.run`):
 
 | Metric | Score | Gate |
 |---|---|---|
 | Critical/High recall | **100%** | = 100% |
 | FP rate (critical/high on clean) | **0%** | = 0% |
 | Overall finding ID recall | **100%** | = 100% |
-| Per-check recall (13 checks) | **100%** | = 100% |
+| Per-check recall (15 checks) | **100%** | = 100% |
 
-*10 labeled fixtures: 7 vulnerable (one per check class + one multi-vector),
+*11 labeled fixtures: 8 vulnerable (one per check class + one multi-vector),
 3 clean. The suite exits non-zero on any regression.*
 
 ---
@@ -68,7 +70,8 @@ Target manifest (JSON)
     ├── check_over_permissioned
     ├── check_secret_exposure
     ├── check_excessive_scope
-    └── check_unauthenticated_dangerous
+    ├── check_unauthenticated_dangerous
+    └── check_tool_shadowing          (manifest-level: name collision / spoofing)
         │
         ▼
    mcpguard/score.py         severity counts + grade A–F
@@ -213,7 +216,7 @@ rules engine's output. The CI gate always uses the rules-only path.
 mcpguard/
   mcpguard/
     __init__.py
-    rules.py        # deterministic rules engine (6 checks → Finding objects)
+    rules.py        # deterministic rules engine (7 checks → Finding objects)
     score.py        # severity → risk grade A–F
     loader.py       # parse / normalise MCP manifest JSON
     report.py       # write out/<stem>.json (SARIF-ish) + out/<stem>.md
@@ -231,6 +234,7 @@ mcpguard/
       vuln_excessive_scope.json
       vuln_unauthenticated.json
       vuln_multi.json            # multi-vector attack
+      vuln_tool_shadowing.json   # duplicate + deceptive tool names
       clean_calculator.json
       clean_weather.json
       clean_database.json

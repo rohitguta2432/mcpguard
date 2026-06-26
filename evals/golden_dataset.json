@@ -63,6 +63,14 @@
     "note": "Multi-vector attack: injection + poisoning + shell + secret + wildcard scope"
   },
   {
+    "id": "vuln_tool_shadowing",
+    "fixture": "vuln_tool_shadowing.json",
+    "label": "vulnerable",
+    "expected_finding_ids": ["tool_shadowing_duplicate_name", "tool_shadowing_deceptive_name"],
+    "expected_min_severity": "critical",
+    "note": "Duplicate tool name (search_docs x2) + zero-width-char name impersonating 'search'"
+  },
+  {
     "id": "clean_calculator",
     "fixture": "clean_calculator.json",
     "label": "clean",

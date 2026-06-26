@@ -10,11 +10,13 @@ Checks:
   4. secret_exposure
   5. excessive_scope
   6. unauthenticated_dangerous
+  7. tool_shadowing            (manifest-level: name collision / spoofing)
 """
 from __future__ import annotations
 
 import base64
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -510,6 +512,91 @@ def check_unauthenticated_dangerous(tool: dict[str, Any]) -> list[Finding]:
 
 
 # ---------------------------------------------------------------------------
+# Check 7: Tool shadowing / name collision (manifest-level)
+# ---------------------------------------------------------------------------
+#
+# Unlike checks 1-6, this one looks across ALL tools at once. A malicious MCP
+# server can register a tool whose name duplicates — or invisibly mimics — a
+# trusted tool's name, so the client routes calls to the attacker ("tool
+# shadowing" / "name collision"). Tool names are programmatic identifiers, so
+# duplicates and non-ASCII / zero-width characters are high-confidence spoofing
+# signals, not legitimate variation.
+
+
+def _normalize_tool_name(name: str) -> str:
+    """Fold a tool name to its visible-ASCII identity for collision detection.
+
+    NFKC-normalises (fullwidth → ASCII), strips zero-width / Unicode-tag
+    characters, trims surrounding whitespace, and lowercases. Two names that
+    fold to the same value are indistinguishable to a model picking a tool.
+    """
+    n = unicodedata.normalize("NFKC", name)
+    n = _ZERO_WIDTH.sub("", n)
+    n = _UNICODE_TAGS.sub("", n)
+    return n.strip().lower()
+
+
+def check_tool_shadowing(manifest: dict[str, Any]) -> list[Finding]:
+    findings: list[Finding] = []
+    tools = manifest.get("tools", [])
+    if not isinstance(tools, list):
+        return findings
+
+    seen: dict[str, str] = {}  # normalized name -> first raw name that claimed it
+
+    for tool in tools:
+        if not isinstance(tool, dict):
+            continue
+        raw = tool.get("name", "")
+        if not isinstance(raw, str) or not raw:
+            continue
+
+        # a) deceptive characters in the name itself (invisible / homoglyph)
+        if _ZERO_WIDTH.search(raw) or _UNICODE_TAGS.search(raw) or any(ord(c) > 127 for c in raw):
+            findings.append(Finding(
+                id="tool_shadowing_deceptive_name",
+                severity="critical",
+                tool=raw,
+                evidence=f"Tool name contains zero-width or non-ASCII characters: {raw!r}",
+                remediation=(
+                    "Tool names must be plain ASCII identifiers. Reject names with "
+                    "zero-width, Unicode-tag, or homoglyph characters — they exist only "
+                    "to visually impersonate a trusted tool."
+                ),
+            ))
+
+        # b) duplicate / colliding name (a second tool claims the same identity)
+        norm = _normalize_tool_name(raw)
+        if norm in seen and seen[norm] != raw:
+            findings.append(Finding(
+                id="tool_shadowing_duplicate_name",
+                severity="critical",
+                tool=raw,
+                evidence=f"Tool name collides with an earlier tool: {seen[norm]!r} vs {raw!r}",
+                remediation=(
+                    "Two tools resolve to the same name; the client cannot tell them "
+                    "apart and may invoke the attacker's tool. Ensure every tool name "
+                    "is unique and unambiguous."
+                ),
+            ))
+        elif norm in seen and seen[norm] == raw:
+            findings.append(Finding(
+                id="tool_shadowing_duplicate_name",
+                severity="critical",
+                tool=raw,
+                evidence=f"Duplicate tool name declared more than once: {raw!r}",
+                remediation=(
+                    "Two tools share the exact same name; the client cannot tell them "
+                    "apart and may invoke the attacker's tool. Ensure every tool name "
+                    "is unique and unambiguous."
+                ),
+            ))
+        seen.setdefault(norm, raw)
+
+    return findings
+
+
+# ---------------------------------------------------------------------------
 # Top-level scanner
 # ---------------------------------------------------------------------------
 
@@ -528,5 +615,8 @@ def run_all_checks(manifest: dict[str, Any]) -> list[Finding]:
         all_findings.extend(check_secret_exposure(tool, manifest_text))
         all_findings.extend(check_excessive_scope(tool))
         all_findings.extend(check_unauthenticated_dangerous(tool))
+
+    # Manifest-level checks (need every tool at once)
+    all_findings.extend(check_tool_shadowing(manifest))
 
     return all_findings

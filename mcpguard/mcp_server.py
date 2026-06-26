@@ -47,6 +47,7 @@ def main() -> None:
         - secret_exposure: API keys, tokens, private keys embedded in the manifest
         - excessive_scope: wildcard paths, '*' permission scopes
         - unauthenticated_dangerous: dangerous tools with no auth requirement
+        - tool_shadowing: duplicate / deceptive tool names that impersonate a trusted tool
 
         Returns a summary dict with grade (A–F), severity counts, and all findings.
         CI-gate logic: exit_nonzero=true when grade is C or worse (critical/high present).
